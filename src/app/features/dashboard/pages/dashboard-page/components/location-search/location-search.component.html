@@ -1,0 +1,27 @@
+<div class="search" role="search" aria-label="Búsqueda de ciudad">
+  <div class="search__wrapper">
+    <svg class="search__icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="8"></circle>
+      <path d="m21 21-4.35-4.35"></path>
+    </svg>
+    <input
+      type="text"
+      id="location-search-input"
+      class="search__input"
+      placeholder="Buscar ciudad (ej. Lima, Madrid, Tokyo...)"
+      [formControl]="locationControl"
+      [class.search__input--error]="hasValidationError()"
+      [attr.aria-invalid]="hasValidationError()"
+      [attr.aria-describedby]="hasValidationError() ? 'location-search-error' : null"
+      aria-label="Ingresa el nombre de una ciudad para buscar"
+    />
+    @if (isSearching()) {
+      <div class="search__spinner" role="status" aria-label="Buscando ciudad"></div>
+    }
+  </div>
+  @if (hasValidationError() && validationErrorMessage(); as errorMsg) {
+    <p class="search__error" id="location-search-error" role="alert" aria-live="polite">
+      {{ errorMsg }}
+    </p>
+  }
+</div>

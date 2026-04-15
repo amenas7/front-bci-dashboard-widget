@@ -1,0 +1,550 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* Temas: variables CSS dinámicas según data-theme */
+:host[data-theme="dark"] {
+  --bg0: #0b1220;
+  --bg1: #121c30;
+  --card: rgba(255, 255, 255, 0.06);
+  --card-border: rgba(255, 255, 255, 0.12);
+  --text: #e8eefc;
+  --muted: #94a3b8;
+  --accent-weather: #38bdf8;
+  --accent-btc: #fbbf24;
+  --accent-loc: #a78bfa;
+  --radius: 16px;
+  --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  background:
+    radial-gradient(
+      1200px 600px at 10% -10%,
+      rgba(56, 189, 248, 0.12),
+      transparent 55%
+    ),
+    radial-gradient(
+      900px 500px at 100% 0%,
+      rgba(251, 191, 36, 0.1),
+      transparent 50%
+    ),
+    linear-gradient(165deg, var(--bg0), var(--bg1));
+}
+
+:host[data-theme="light"] {
+  --bg0: #f8fafc;
+  --bg1: #e2e8f0;
+  --card: rgba(255, 255, 255, 0.9);
+  --card-border: rgba(0, 0, 0, 0.08);
+  --text: #0f172a;
+  --muted: #64748b;
+  --accent-weather: #0284c7;
+  --accent-btc: #d97706;
+  --accent-loc: #7c3aed;
+  --radius: 16px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  background:
+    radial-gradient(
+      1200px 600px at 10% -10%,
+      rgba(2, 132, 199, 0.08),
+      transparent 55%
+    ),
+    radial-gradient(
+      900px 500px at 100% 0%,
+      rgba(217, 119, 6, 0.06),
+      transparent 50%
+    ),
+    linear-gradient(165deg, var(--bg0), var(--bg1));
+}
+
+:host {
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  color: var(--text);
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 1.25rem clamp(1rem, 3vw, 2rem) 1.75rem;
+  box-sizing: border-box;
+}
+
+.dashboard__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dashboard__header {
+  margin-bottom: 1.25rem;
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.dashboard__header-top {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.dashboard__logo {
+  height: 40px;
+  width: auto;
+  padding: 0.5rem 1rem;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.dashboard__title {
+  margin: 0;
+  flex: 0 0 auto;
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.dashboard__subtitle {
+  margin: 0 1.25rem 0 auto;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.report-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  height: 42px;
+  padding: 0 0.75rem;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.report-toggle:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--accent-btc);
+  transform: scale(1.03);
+}
+
+.report-toggle:active {
+  transform: scale(0.98);
+}
+
+.report-toggle svg {
+  display: block;
+}
+
+/* Toggle de tema */
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  margin-right: 10px;
+}
+
+.theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--accent-weather);
+  transform: scale(1.05);
+}
+
+.theme-toggle:active {
+  transform: scale(0.95);
+}
+
+.theme-toggle svg {
+  display: block;
+}
+
+:host[data-theme="light"] .theme-toggle {
+  background: rgba(0, 0, 0, 0.04);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+:host[data-theme="light"] .report-toggle {
+  background: rgba(0, 0, 0, 0.04);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+:host[data-theme="light"] .report-toggle:hover {
+  background: rgba(0, 0, 0, 0.08);
+  border-color: var(--accent-btc);
+}
+
+:host[data-theme="light"] .theme-toggle:hover {
+  background: rgba(0, 0, 0, 0.08);
+  border-color: var(--accent-weather);
+}
+
+.dashboard__meta {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.dashboard__grid {
+  flex: 1;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+  align-content: start;
+  overflow-y: auto;
+}
+
+@media (min-width: 840px) {
+  .dashboard__grid {
+    grid-template-columns: 1fr 2fr;
+    grid-template-rows: auto auto;
+    align-items: start;
+    gap: 1rem;
+  }
+
+  /* Columna izquierda: Ubicación y Clima apilados */
+  .card--location {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .card--weather {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  /* Columna derecha: Bitcoin ocupa toda la altura */
+  .card--btc {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
+
+@media (min-width: 1200px) {
+  .dashboard__grid {
+    gap: 1.25rem;
+  }
+}
+
+.card {
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+}
+
+.card--location {
+  border-top: 3px solid var(--accent-loc);
+}
+
+.card--weather {
+  border-top: 3px solid var(--accent-weather);
+}
+
+.card--btc {
+  border-top: 3px solid var(--accent-btc);
+}
+
+.card__title {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.kv {
+  margin: 0;
+}
+
+.kv__row {
+  display: grid;
+  grid-template-columns: minmax(0, 38%) 1fr;
+  gap: 0.5rem 0.75rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.85rem;
+}
+
+.kv__row:last-child {
+  border-bottom: none;
+}
+
+.kv__row dt {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.kv__row dd {
+  margin: 0;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.kv__row--hero {
+  padding-top: 0.15rem;
+  padding-bottom: 0.65rem;
+}
+
+.kv__row--hero dd {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.hero-value {
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.hero-unit {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.kv__row--mono dd {
+  font-family: ui-monospace, "Cascadia Code", Menlo, monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.muted {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.sep {
+  margin: 0 0.35rem;
+  color: var(--muted);
+}
+
+.positive {
+  color: #10b981;
+  font-weight: 600;
+}
+
+.negative {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+/* Skeleton loading states */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+/* Skeleton en tema claro: tonos más oscuros para contraste */
+:host[data-theme="light"] .skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.06) 0%,
+    rgba(0, 0, 0, 0.12) 50%,
+    rgba(0, 0, 0, 0.06) 100%
+  );
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton--logo {
+  width: 120px;
+  height: 40px;
+  border-radius: 8px;
+}
+
+.skeleton--title {
+  width: 200px;
+  height: 32px;
+  border-radius: 6px;
+}
+
+.skeleton--subtitle {
+  width: 60%;
+  height: 20px;
+  margin-bottom: 0.5rem;
+}
+
+.skeleton--card-title {
+  width: 80px;
+  height: 16px;
+  margin-bottom: 1rem;
+}
+
+.skeleton--hero {
+  width: 100%;
+  height: 60px;
+  margin-bottom: 1rem;
+  border-radius: 8px;
+}
+
+.skeleton--row {
+  width: 100%;
+  height: 16px;
+  margin-bottom: 0.75rem;
+}
+
+.skeleton--row:last-child {
+  margin-bottom: 0;
+}
+
+.skeleton-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  padding: 2rem 1.5rem;
+  text-align: center;
+  border: 1px solid var(--card-border);
+  background: var(--card);
+}
+
+.state--loading p {
+  margin: 1rem 0 0;
+  color: var(--muted);
+}
+
+.state--error {
+  border-top: 3px solid #f87171;
+}
+
+.state--error h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.state--error p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.spinner {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.15);
+  border-top-color: var(--accent-weather);
+  animation: spin 0.85s linear infinite;
+}
+
+/* Gráfico dentro de la card */
+.card__chart {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.card__chart-title {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+:host[data-theme="light"] .card__chart {
+  border-top-color: rgba(0, 0, 0, 0.08);
+}
+
+/* Layout especial para card de Bitcoin */
+.card--btc .card__content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+@media (min-width: 840px) {
+  .card--btc .card__content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+
+  .card--btc .kv {
+    grid-column: 1;
+  }
+
+  .card--btc .card__chart {
+    grid-column: 2;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+    border-left: 1px solid rgba(255, 255, 255, 0.06);
+    padding-left: 2rem;
+  }
+
+  :host[data-theme="light"] .card--btc .card__chart {
+    border-left-color: rgba(0, 0, 0, 0.08);
+  }
+
+  .card--btc .card__chart-title {
+    margin-top: 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

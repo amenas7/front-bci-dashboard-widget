@@ -1,0 +1,114 @@
+/* El host participa en el flex del header del padre */
+:host {
+  display: block;
+  flex: 2 1 320px;
+  max-width: min(720px, 55vw);
+  min-width: 260px;
+}
+
+/* Buscador de ciudad - Hereda variables CSS del contexto padre */
+.search {
+  margin: 0;
+  width: 100%;
+}
+
+.search__wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search__icon {
+  position: absolute;
+  left: 0.75rem;
+  color: var(--muted);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.search__input {
+  width: 100%;
+  padding: 0.625rem 0.75rem 0.625rem 2.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.875rem;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.search__input::placeholder {
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+.search__input:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--accent-weather);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
+}
+
+/* Input en tema claro: borde más visible */
+:host-context([data-theme='light']) .search__input {
+  background: white;
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
+:host-context([data-theme='light']) .search__input:focus {
+  background: white;
+  border-color: var(--accent-weather);
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+:host-context([data-theme='light']) .search__input::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.search__input--error {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.05);
+}
+
+.search__input--error:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.search__spinner {
+  position: absolute;
+  right: 0.75rem;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-top-color: var(--accent-weather);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.search__error {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 0.35rem 0 0;
+  font-size: 0.75rem;
+  color: #ef4444;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.search__error::before {
+  content: '⚠';
+  font-size: 0.875rem;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,485 @@
+<div class="dashboard" role="main" aria-label="Dashboard financiero">
+  <div class="dashboard__content">
+    <header class="dashboard__header" role="banner">
+      <div class="dashboard__header-top">
+        <img
+          [src]="getAssetUrl('/assets/images/nisum-logo.webp')"
+          alt="Logo de Nisum"
+          class="dashboard__logo"
+          role="img"
+        />
+        <h1 class="dashboard__title" id="dashboard-title">
+          Dashboard financiero
+        </h1>
+
+        <!-- Buscador de ciudad -->
+        <app-location-search
+          [initialValue]="'Lima'"
+          [isSearching]="loading()"
+          (locationChange)="onLocationChange($event)"
+        />
+
+        <p class="dashboard__subtitle" aria-label="Desarrollador">
+          Dev. <strong>Alvaro Mena Santos</strong>
+        </p>
+        <button
+          type="button"
+          class="report-toggle"
+          (click)="exportReportPdf()"
+          aria-label="Exportar reporte actual en PDF"
+          title="Exportar reporte PDF"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Exportar</span>
+        </button>
+        <button
+          type="button"
+          class="theme-toggle"
+          (click)="toggleTheme()"
+          [attr.aria-label]="
+            themeService.theme() === 'dark'
+              ? 'Cambiar a tema claro'
+              : 'Cambiar a tema oscuro'
+          "
+          [attr.aria-pressed]="themeService.theme() === 'dark'"
+          [title]="
+            themeService.theme() === 'dark'
+              ? 'Cambiar a tema claro'
+              : 'Cambiar a tema oscuro'
+          "
+        >
+          @if (themeService.theme() === "dark") {
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+          } @else {
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          }
+        </button>
+      </div>
+    </header>
+
+    <!-- Grid con estados condicionales -->
+    @if (loading()) {
+      <!-- Skeleton solo en las tarjetas -->
+      <div
+        class="dashboard__grid"
+        role="feed"
+        aria-busy="true"
+        aria-label="Cargando datos del dashboard"
+      >
+        <article class="card card--location">
+          <div class="skeleton skeleton--card-title"></div>
+          <div class="skeleton-group">
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+          </div>
+        </article>
+
+        <article class="card card--weather">
+          <div class="skeleton skeleton--card-title"></div>
+          <div class="skeleton-group">
+            <div class="skeleton skeleton--hero"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+          </div>
+        </article>
+
+        <article class="card card--btc">
+          <div class="skeleton skeleton--card-title"></div>
+          <div class="skeleton-group">
+            <div class="skeleton skeleton--hero"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+            <div class="skeleton skeleton--row"></div>
+          </div>
+        </article>
+      </div>
+    } @else {
+      @if (error(); as err) {
+        <div class="state state--error" role="alert">
+          <h2>No disponible</h2>
+          <p>{{ err }}</p>
+        </div>
+      } @else {
+        @if (data(); as d) {
+          <div
+            class="dashboard__grid"
+            role="feed"
+            aria-busy="false"
+            aria-label="Datos del dashboard"
+            aria-describedby="dashboard-title"
+          >
+            <article
+              class="card card--location"
+              aria-labelledby="location-title"
+            >
+              <h2 class="card__title" id="location-title">Ubicación</h2>
+              <dl class="kv" role="list">
+                <div class="kv__row">
+                  <dt>Consulta</dt>
+                  <dd>{{ d.location.query }}</dd>
+                </div>
+                <div class="kv__row">
+                  <dt>Ciudad</dt>
+                  <dd>{{ d.location.city ?? "—" }}</dd>
+                </div>
+                <div class="kv__row">
+                  <dt>Región</dt>
+                  <dd>{{ d.location.region ?? "—" }}</dd>
+                </div>
+                <div class="kv__row">
+                  <dt>País</dt>
+                  <dd>{{ d.location.country ?? "—" }}</dd>
+                </div>
+                <div class="kv__row">
+                  <dt>Coordenadas</dt>
+                  <dd>
+                    @if (
+                      d.location.latitude != null &&
+                      d.location.longitude != null
+                    ) {
+                      {{ d.location.latitude | number: "1.4-4" }},
+                      {{ d.location.longitude | number: "1.4-4" }}
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </dd>
+                </div>
+                <div class="kv__row">
+                  <dt>Zona horaria</dt>
+                  <dd>{{ d.location.timezone ?? "—" }}</dd>
+                </div>
+                <div class="kv__row">
+                  <dt>Hora local</dt>
+                  <dd>
+                    @if (d.location.localTime) {
+                      {{ d.location.localTime }}
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </dd>
+                </div>
+              </dl>
+            </article>
+
+            <article class="card card--weather" aria-labelledby="weather-title">
+              <h2 class="card__title" id="weather-title">Clima</h2>
+              <dl class="kv" role="list">
+                <div class="kv__row kv__row--hero">
+                  <dt>Temperatura</dt>
+                  <dd>
+                    @if (d.weather.temperatureCelsius != null) {
+                      <span class="hero-value">{{
+                        d.weather.temperatureCelsius
+                      }}</span>
+                      <span class="hero-unit">°C</span>
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </dd>
+                </div>
+                <div class="kv__row">
+                  <dt>Sensación térmica</dt>
+                  <dd>
+                    @if (d.weather.feelsLikeCelsius != null) {
+                      {{ d.weather.feelsLikeCelsius }}&nbsp;°C
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </dd>
+                </div>
+                <div class="kv__row">
+                  <dt>Descripción</dt>
+                  <dd>{{ d.weather.description ?? "—" }}</dd>
+                </div>
+                <div class="kv__row">
+                  <dt>Momento del día</dt>
+                  <dd>
+                    @if (d.weather.isDay === true) {
+                      Día ☀️
+                    } @else if (d.weather.isDay === false) {
+                      Noche 🌙
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </dd>
+                </div>
+                <div class="kv__row">
+                  <dt>Humedad</dt>
+                  <dd>
+                    @if (d.weather.humidity != null) {
+                      {{ d.weather.humidity }}&nbsp;%
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </dd>
+                </div>
+                <div class="kv__row">
+                  <dt>Viento</dt>
+                  <dd>
+                    @if (d.weather.windKph != null) {
+                      {{ d.weather.windKph }}&nbsp;km/h
+                      @if (d.weather.windDirection) {
+                        <span class="muted"
+                          >({{ d.weather.windDirection }})</span
+                        >
+                      }
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </dd>
+                </div>
+                <div class="kv__row">
+                  <dt>Presión</dt>
+                  <dd>
+                    @if (d.weather.pressureMb != null) {
+                      {{ d.weather.pressureMb }}&nbsp;mb
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </dd>
+                </div>
+                <div class="kv__row">
+                  <dt>Visibilidad</dt>
+                  <dd>
+                    @if (d.weather.visibilityKm != null) {
+                      {{ d.weather.visibilityKm }}&nbsp;km
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </dd>
+                </div>
+                <div class="kv__row">
+                  <dt>Nubosidad</dt>
+                  <dd>
+                    @if (d.weather.cloudCoverage != null) {
+                      {{ d.weather.cloudCoverage }}&nbsp;%
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </dd>
+                </div>
+                <div class="kv__row">
+                  <dt>Índice UV</dt>
+                  <dd>
+                    @if (d.weather.uvIndex != null) {
+                      {{ d.weather.uvIndex }}
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </dd>
+                </div>
+                <div class="kv__row">
+                  <dt>Actualizado</dt>
+                  <dd>
+                    @if (d.weather.lastUpdated) {
+                      <span class="muted">{{
+                        formatIsoToLocal(d.weather.lastUpdated)
+                      }}</span>
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </dd>
+                </div>
+              </dl>
+            </article>
+
+            <article class="card card--btc" aria-labelledby="bitcoin-title">
+              <h2 class="card__title" id="bitcoin-title">Bitcoin</h2>
+              <div class="card__content">
+                <dl class="kv" role="list">
+                  <div class="kv__row kv__row--hero">
+                    <dt>Precio actual</dt>
+                    <dd>
+                      <span class="hero-value">{{
+                        d.bitcoin.price | number: "1.2-2"
+                      }}</span>
+                      <span class="hero-unit">{{ d.bitcoin.currency }}</span>
+                    </dd>
+                  </div>
+                  <div class="kv__row kv__row--mono">
+                    <dt>Precio (completo)</dt>
+                    <dd>{{ d.bitcoin.price }}</dd>
+                  </div>
+                  <div class="kv__row">
+                    <dt>Cambio 24h</dt>
+                    <dd>
+                      @if (d.bitcoin.change24h != null) {
+                        <span
+                          [class.positive]="d.bitcoin.change24h >= 0"
+                          [class.negative]="d.bitcoin.change24h < 0"
+                        >
+                          {{ d.bitcoin.change24h > 0 ? "+" : ""
+                          }}{{ d.bitcoin.change24h | number: "1.2-2" }}
+                        </span>
+                        @if (d.bitcoin.changePercentage24h != null) {
+                          <span class="muted">
+                            ({{ d.bitcoin.changePercentage24h > 0 ? "+" : ""
+                            }}{{
+                              d.bitcoin.changePercentage24h | number: "1.2-2"
+                            }}%)
+                          </span>
+                        }
+                      } @else {
+                        <span class="muted">—</span>
+                      }
+                    </dd>
+                  </div>
+                  <div class="kv__row">
+                    <dt>Máximo 24h</dt>
+                    <dd>
+                      @if (d.bitcoin.high24h != null) {
+                        {{ d.bitcoin.high24h | number: "1.2-2" }}&nbsp;{{
+                          d.bitcoin.currency
+                        }}
+                      } @else {
+                        <span class="muted">—</span>
+                      }
+                    </dd>
+                  </div>
+                  <div class="kv__row">
+                    <dt>Mínimo 24h</dt>
+                    <dd>
+                      @if (d.bitcoin.low24h != null) {
+                        {{ d.bitcoin.low24h | number: "1.2-2" }}&nbsp;{{
+                          d.bitcoin.currency
+                        }}
+                      } @else {
+                        <span class="muted">—</span>
+                      }
+                    </dd>
+                  </div>
+                  <div class="kv__row">
+                    <dt>Apertura 24h</dt>
+                    <dd>
+                      @if (d.bitcoin.open24h != null) {
+                        {{ d.bitcoin.open24h | number: "1.2-2" }}&nbsp;{{
+                          d.bitcoin.currency
+                        }}
+                      } @else {
+                        <span class="muted">—</span>
+                      }
+                    </dd>
+                  </div>
+                  <div class="kv__row">
+                    <dt>Volumen 24h</dt>
+                    <dd>
+                      @if (d.bitcoin.volume24h != null) {
+                        {{ d.bitcoin.volume24h | number: "1.2-2" }}
+                      } @else {
+                        <span class="muted">—</span>
+                      }
+                    </dd>
+                  </div>
+                  <div class="kv__row">
+                    <dt>Fuente</dt>
+                    <dd>{{ d.bitcoin.source }}</dd>
+                  </div>
+                  <div class="kv__row">
+                    <dt>Mercado</dt>
+                    <dd>{{ d.bitcoin.market }}</dd>
+                  </div>
+                  <div class="kv__row">
+                    <dt>Instrumento</dt>
+                    <dd>{{ d.bitcoin.instrument }}</dd>
+                  </div>
+                  <div class="kv__row">
+                    <dt>Última actualización (tick)</dt>
+                    <dd>
+                      <span class="muted">{{
+                        d.bitcoin.lastUpdateTs ?? "—"
+                      }}</span>
+                      <span class="sep">·</span>
+                      <span>{{
+                        formatPriceUpdated(d.bitcoin.lastUpdateTs)
+                      }}</span>
+                    </dd>
+                  </div>
+                </dl>
+
+                <!-- Gráfico histórico de Bitcoin -->
+                @if (bitcoinHistoricalData().length > 0) {
+                  <div class="card__chart">
+                    <h3 class="card__chart-title">Precio últimas 24 horas</h3>
+                    <app-bitcoin-chart
+                      [data]="bitcoinHistoricalData()"
+                      [theme]="themeService.theme()"
+                    />
+                  </div>
+                }
+              </div>
+            </article>
+          </div>
+        }
+      }
+    }
+  </div>
+</div>

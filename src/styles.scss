@@ -1,1 +1,31 @@
-/* You can add global styles to this file, and also import other style files */
+/* Estilos globales del MFE: contenedor del parcel suele no heredar altura sin reglas explícitas */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+[id^='single-spa-application'],
+[id^='single-spa-application'] > * {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+[id^='single-spa-application'] {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+[id^='single-spa-application'] > app-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
